@@ -143,16 +143,17 @@ public final class Dibujo {
     }
 
     public static Cuadro luna(float fase) {
-        int r = 13;
-        Cuadro c = new Cuadro(2 * r + 1, 2 * r + 1);
+        return luna(new Cuadro(27, 27), 13, 13, 13, fase);
+    }
+    private static Cuadro luna(Cuadro c, int cx, int cy, int r, float fase) {
         float a = r / 11f;
         for (int y = -r; y <= r; y++) for (int x = -r; x <= r; x++) {
             if (x * x + y * y > r * r + r * .5f) continue;
             double borde = Math.sqrt(Math.max(0, r * r - y * y)) * Math.cos(fase * 2 * Math.PI);
-            boolean ilum = Math.abs(fase - .5f) < .034f || (fase < .5f ? x >= borde : x <= -borde);
+            boolean nueva = fase < .034f || fase > .966f, ilum = !nueva && (Math.abs(fase - .5f) < .034f || (fase < .5f ? x >= borde : x <= -borde));
             boolean cr = Escena.crater(x, y, -3 * a, -4 * a, 3.4f * a) || Escena.crater(x, y, 4 * a, 2 * a, 2.6f * a)
                 || Escena.crater(x, y, -4 * a, 5 * a, 1.8f * a) || Escena.crater(x, y, 3 * a, -6 * a, 1.5f * a);
-            c.pon(x + r, y + r, ilum ? cr ? 4 : 5 : cr ? 1 : 2);
+            c.pon(x + cx, y + cy, ilum ? cr ? 4 : 5 : cr ? 1 : 2);
         }
         return c;
     }
@@ -247,13 +248,13 @@ public final class Dibujo {
         }
         return c;
     }
-    /** Cobertura de nubes: hasta 33 %, sol; hasta 66 %, medio nublado; desde 67 %, nublado y sin sol. */
-    public static Cuadro nubosidad(double pct) {
+    /** Cobertura de nubes: hasta 33 %, sol; hasta 66 %, medio nublado; desde 67 %, nublado y sin sol. De noche, la luna con su fase; de día, fase negativa. */
+    public static Cuadro nubosidad(double pct, float fase) {
         Cuadro c = new Cuadro(MW, MH);
         long f = Math.round(pct);
-        if (f <= 33) sol(c, MW / 2, MH / 2, 5f);
+        if (f <= 33) { if (fase >= 0) luna(c, MW / 2, MH / 2, 9, fase); else sol(c, MW / 2, MH / 2, 5f); }
         else if (f <= 66) {
-            sol(c, 16, 9, 4f);
+            if (fase >= 0) luna(c, 15, 9, 8, fase); else sol(c, 16, 9, 4f);
             nube(c, 18, 11, Escena.NUBE, Escena.NUBE2);
         } else {
             nube(c, 6, 5, Escena.NUBE2, Escena.NUBE3);

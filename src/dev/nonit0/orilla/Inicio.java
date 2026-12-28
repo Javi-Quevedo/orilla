@@ -703,10 +703,11 @@ public class Inicio extends Activity {
             Double.isNaN(prob) ? dia : Math.round(prob) + " %" + (dia.isEmpty() ? "" : " · " + dia),
             w -> Dibujo.pluviometro(mmVal, probVal, latido));
         long nub = Math.round(nubes);
+        float faseNubes = noche ? Astro.fase(momento) : -1;
         medida(7, nubes,
             Idioma.t("Nubes ", "Clouds ") + nub + " %",
             nub < 15 ? Idioma.t("Cielo despejado", "Clear sky") : nub <= 33 ? Idioma.t("Algunas nubes", "A few clouds") : nub <= 66 ? Idioma.t("Medio nublado", "Partly cloudy") : Idioma.t("Nublado", "Cloudy"),
-            w -> Dibujo.nubosidad(nubes));
+            w -> Dibujo.nubosidad(nubes, faseNubes));
     }
     private void medida(int i, double v, String t, String d, Pixel.Fuente f) {
         boolean hay = !Double.isNaN(v);
