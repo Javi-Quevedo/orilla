@@ -50,7 +50,7 @@ public class Inicio extends Activity {
     private HorizontalScrollView tira;
     private TextView ahoraBoton, tituloDia, consejoT, consejoD, avisoT, solT, lunaT, estado, actualizar, comparte, vacio;
     private TextView mapaEstado, mapaPlay, mapaModo, mapaCarga;
-    private LinearLayout mapaCaja, mapaMandos, mapaLeyenda;
+    private LinearLayout mapaCaja, mapaMandos, mapaLeyenda, mapaLeyendaProb;
     private MapaView mapaVista;
     private Tiempo.MapaDatos mapaDatos;
     private int mapaSitio = -1, mapaHora = 0, mapaPaso = 0, mapaBajando = -1;
@@ -482,13 +482,9 @@ public class Inicio extends Activity {
         mapaCaja.addView(mapaVista, mp);
         mapaEstado = Pixel.texto(this, Idioma.t("Rejilla regional de unos 200 × 200 km con previsión de las próximas 12 horas.", "Regional grid around 200 × 200 km with the next 12 hours forecast."), 17, Pixel.SUAVE);
         mapaCaja.addView(mapaEstado, mide(8));
-        mapaLeyenda = new LinearLayout(this);
-        mapaLeyenda.setGravity(Gravity.CENTER_VERTICAL);
-        mapaLeyenda.setVisibility(View.GONE);
-        mapaLeyenda.addView(muestraLeyenda(Escena.LLUEVE, Idioma.t("ligera", "light")));
-        mapaLeyenda.addView(muestraLeyenda(Escena.SOL, Idioma.t("moderada", "moderate")));
-        mapaLeyenda.addView(muestraLeyenda(Escena.ROJO, Idioma.t("fuerte", "heavy")));
-        mapaCaja.addView(mapaLeyenda, mide(8));
+        mapaLeyenda = leyenda(Escena.LLUEVE, Idioma.t("ligera", "light"), Escena.SOL, Idioma.t("moderada", "moderate"), Escena.ROJO, Idioma.t("fuerte", "heavy"));
+        // En % los colores dicen lo probable que es, no lo que cae
+        mapaLeyendaProb = leyenda(Escena.LLUEVE, Idioma.t("posible", "possible"), Escena.GATO, Idioma.t("probable", "likely"), Escena.ROJO, Idioma.t("casi segura", "near certain"));
         mapaMandos = new LinearLayout(this);
         mapaMandos.setVisibility(View.GONE);
         mapaPlay = Pixel.boton(this, Idioma.t("Pasar 12 h", "Play 12 h"), false, v -> {
@@ -699,14 +695,17 @@ public class Inicio extends Activity {
         double dif = pr - pa;
         medida(4, pr, Math.round(pr) + " hPa", Double.isNaN(dif) || Math.abs(dif) < 1 ? Idioma.t("Presión estable", "Pressure steady") : dif > 0 ? Idioma.t("Presión subiendo", "Pressure rising") : Idioma.t("Presión bajando", "Pressure falling"), w -> Dibujo.barometro((float) (pr - 980) / 65));
         medida(5, km, Idioma.t("Se ve a ", "Visible to ") + Tiempo.distancia(km), km >= 20 ? Idioma.t("Hasta la sierra", "All the way to the hills") : km >= 8 ? Idioma.t("Algo de bruma", "A bit of haze") : km >= 2 ? Idioma.t("Poca visibilidad", "Poor visibility") : Idioma.t("Niebla cerrada", "Thick fog"), w -> Dibujo.sierras(km));
+        // Si falta uno de los dos datos se dice, en vez de enseñar un cero
         double mmVal = Double.isNaN(mm) ? 0 : mm, probVal = Double.isNaN(prob) ? 0 : prob;
-        medida(6, Double.isNaN(mm) && Double.isNaN(prob) ? Double.NaN : mmVal,
-            Idioma.t("Lluvia ", "Rain ") + Tiempo.lluvia(mmVal),
-            Math.round(probVal) + " %" + (!Double.isNaN(mmDia) ? Idioma.t(" · Día: ", " · Day: ") + Tiempo.lluvia(mmDia) : ""),
+        String dia = Double.isNaN(mmDia) ? "" : Idioma.t("Día: ", "Day: ") + Tiempo.lluvia(mmDia);
+        medida(6, Double.isNaN(mm) ? prob : mm,
+            Double.isNaN(mm) ? Idioma.t("Lluvia: sin cantidad", "Rain: no amount") : Idioma.t("Lluvia ", "Rain ") + Tiempo.lluvia(mm),
+            Double.isNaN(prob) ? dia : Math.round(prob) + " %" + (dia.isEmpty() ? "" : " · " + dia),
             w -> Dibujo.pluviometro(mmVal, probVal, latido));
+        long nub = Math.round(nubes);
         medida(7, nubes,
-            Idioma.t("Nubes ", "Clouds ") + Math.round(nubes) + " %",
-            nubes < 15 ? Idioma.t("Cielo despejado", "Clear sky") : nubes < 50 ? Idioma.t("Algunas nubes", "A few clouds") : nubes < 85 ? Idioma.t("Bastante nublado", "Mostly cloudy") : Idioma.t("Cielo cubierto", "Overcast sky"),
+            Idioma.t("Nubes ", "Clouds ") + nub + " %",
+            nub < 15 ? Idioma.t("Cielo despejado", "Clear sky") : nub <= 33 ? Idioma.t("Algunas nubes", "A few clouds") : nub <= 66 ? Idioma.t("Medio nublado", "Partly cloudy") : Idioma.t("Nublado", "Cloudy"),
             w -> Dibujo.nubosidad(nubes));
     }
     private void medida(int i, double v, String t, String d, Pixel.Fuente f) {
@@ -718,6 +717,14 @@ public class Inicio extends Activity {
     }
 
     // ---------- mapa de lluvia ----------
+    private LinearLayout leyenda(int a, String ta, int b, String tb, int c, String tc) {
+        LinearLayout l = new LinearLayout(this);
+        l.setGravity(Gravity.CENTER_VERTICAL);
+        l.setVisibility(View.GONE);
+        l.addView(muestraLeyenda(a, ta)); l.addView(muestraLeyenda(b, tb)); l.addView(muestraLeyenda(c, tc));
+        mapaCaja.addView(l, mide(8));
+        return l;
+    }
     private LinearLayout muestraLeyenda(int tono, String texto) {
         LinearLayout l = new LinearLayout(this);
         l.setGravity(Gravity.CENTER_VERTICAL);
@@ -760,7 +767,8 @@ public class Inicio extends Activity {
         boolean mostrar = hay && !viejo;
         mapaVista.setVisibility(mostrar ? View.VISIBLE : View.GONE);
         mapaMandos.setVisibility(mostrar ? View.VISIBLE : View.GONE);
-        mapaLeyenda.setVisibility(mostrar ? View.VISIBLE : View.GONE);
+        mapaLeyenda.setVisibility(mostrar && !mapaEnProb ? View.VISIBLE : View.GONE);
+        mapaLeyendaProb.setVisibility(mostrar && mapaEnProb ? View.VISIBLE : View.GONE);
         if (mapaBajando != sitio) {
             mapaCarga.setEnabled(true);
             mapaCarga.setText(mostrar ? Idioma.t("Actualizar mapa", "Refresh map") : Idioma.t("Cargar mapa de lluvia", "Load rain map"));

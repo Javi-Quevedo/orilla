@@ -247,15 +247,19 @@ public final class Dibujo {
         }
         return c;
     }
-    /** Cobertura de nubes, de 0 a 100 %. */
+    /** Cobertura de nubes: hasta 33 %, sol; hasta 66 %, medio nublado; desde 67 %, nublado y sin sol. */
     public static Cuadro nubosidad(double pct) {
         Cuadro c = new Cuadro(MW, MH);
-        double f = Math.max(0, Math.min(100, pct));
-        sol(c, 12, 10, 4f);
-        if (f >= 15) nube(c, 6, 10, Escena.NUBE, Escena.NUBE2);
-        if (f >= 45) nube(c, 19, 6, Escena.NUBE2, Escena.NUBE3);
-        if (f >= 75) nube(c, 14, 12, Escena.NUBE, Escena.NUBE2);
-        if (f >= 92) nube(c, 28, 12, Escena.NUBE2, Escena.NUBE3);
+        long f = Math.round(pct);
+        if (f <= 33) sol(c, MW / 2, MH / 2, 5f);
+        else if (f <= 66) {
+            sol(c, 16, 9, 4f);
+            nube(c, 18, 11, Escena.NUBE, Escena.NUBE2);
+        } else {
+            nube(c, 6, 5, Escena.NUBE2, Escena.NUBE3);
+            nube(c, 24, 4, Escena.NUBE2, Escena.NUBE3);
+            nube(c, 15, 11, Escena.NUBE, Escena.NUBE2);
+        }
         return c;
     }
     /** Tramo de temperaturas de un día dentro del rango de la semana. */

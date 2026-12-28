@@ -589,12 +589,13 @@ public final class Escena {
     }
 
     void lluvia(int n) {
-        int gotas = w * suelo / 260;
         float inc = Math.max(.2f, Math.min(.75f, .25f + e.viento / 85f));
+        // Con más inclinación, las gotas salen de más a la derecha: si no, esa esquina se queda seca
+        int ancho = w + Math.max(40, Math.round(suelo * inc)), gotas = ancho * suelo / 260 * w / (w + 40);
         for (int i = 0; i < gotas; i++) {
             int largo = 4 + (int) (azar(i, 101) * 5);
             float y0 = azar(i, 102) * suelo + n * suelo / 4f;
-            int y = Math.round(y0) % suelo, x = Math.round(azar(i, 103) * (w + 40)) - Math.round(y * inc);
+            int y = Math.round(y0) % suelo, x = Math.round(azar(i, 103) * ancho) - Math.round(y * inc);
             for (int j = 0; j < largo && y + j < suelo - 4; j++) pon(x - Math.round(j * inc), y + j, i % 3 == 0 ? 5 : 4);
         }
         int alto = suelo - horizonte;

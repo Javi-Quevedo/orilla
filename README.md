@@ -41,6 +41,8 @@ Puedes guardar hasta ocho sitios. En la app se pasa de uno a otro deslizando el 
 
 Si en las próximas doce horas viene tormenta, nieve, lluvia o viento fuerte, o si el aire está mal, la app lo dice encima del día por horas. Con «Compartir el tiempo» se manda en texto a la app que elijas.
 
+Las tarjetas de lluvia y de nubes enseñan lo que toca a la hora que mires: sol hasta el 33 % de nubes, medio nublado hasta el 66 % y nublado desde ahí. Más abajo, el mapa de lluvia saca los 200 × 200 km de alrededor en las próximas doce horas, en milímetros o en probabilidad; se baja al pulsar su botón.
+
 La app y el widget salen en el idioma del móvil: castellano o, con cualquier otro, inglés. Con el móvil en catalán, gallego, euskera o asturiano salen en castellano.
 
 ## Actualizar
@@ -69,4 +71,4 @@ Como en cualquier conexión, esos servicios ven la dirección IP del móvil.
 
 [MIT](LICENSE): puedes usar, cambiar y repartir el código, también en otro proyecto, siempre que conserves el aviso con el nombre de Nonit0. La letra es Soft Type y va aparte, con licencia OFL (`LICENCIA-FUENTE.txt`).
 
-Los avisos, cambiar el nombre de los sitios, compartir el tiempo y varias comprobaciones al actualizar salen de las ideas de [@Javi-Quevedo](https://github.com/Javi-Quevedo) en el [PR #1](https://github.com/Nonit0/orilla/pull/1).
+Los avisos, cambiar el nombre de los sitios, compartir el tiempo y varias comprobaciones al actualizar salen de las ideas de [@Javi-Quevedo](https://github.com/Javi-Quevedo) en el [PR #1](https://github.com/Nonit0/orilla/pull/1). También son suyos las tarjetas de lluvia y nubes, el mapa de lluvia y las mejoras de velocidad de la 2.3 ([#5](https://github.com/Nonit0/orilla/pull/5), [#6](https://github.com/Nonit0/orilla/pull/6) y [#7](https://github.com/Nonit0/orilla/pull/7)).
